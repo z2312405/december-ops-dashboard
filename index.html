@@ -65,6 +65,25 @@
 .phase-section .module-icon{color:var(--stage);background:var(--stage-wash)}
 @media(max-width:780px){.schedule{grid-template-columns:minmax(0,1fr)}.dashboard-hero{min-height:0}.schedule-card{padding:14px}.phase-section .phase-header{flex-wrap:wrap}}
 @media print{.dashboard-hero{min-height:0;padding:16px 20px}.schedule-card,.goal-card,.progress-board,.module{box-shadow:none}.schedule-card{break-inside:avoid}.add-phase-action{display:none!important}}
+
+.flow-card{scroll-margin-top:92px;border-bottom:1px dashed #e3e8f1;margin-bottom:4px}
+.flow-card:last-child,.flow-card .flow-row{border-bottom:0}
+.flow-config-actions{display:flex;margin:-3px 0 15px;padding:0 0 0 12px}
+.flow-config-actions .button{color:var(--blue);border-color:#d3ddfc;background:#f7f9ff}
+.flow-config-actions .button:hover{background:#eaf0ff;border-color:#a7baf9}
+.group-content-tools{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:20px 0 14px}
+.group-content-tools p{margin:0;color:var(--muted);font-size:14px}
+.group-content-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+.group-content-card{padding:18px;min-width:0}
+.group-content-card .field{margin-bottom:12px}
+.content-image-preview{display:grid;place-items:center;min-height:176px;overflow:hidden;background:#f4f7fc;border:1px dashed #cbd6e9;border-radius:12px;color:#63738a;font-size:14px;text-align:center;margin-bottom:14px}
+.content-image-preview img{display:block;width:100%;height:220px;object-fit:contain}
+.content-image-preview [hidden]{display:none}
+.content-image-preview.is-broken img{display:none}
+.content-image-preview.is-broken .preview-error{display:block;padding:12px}
+.content-image-actions [hidden],.content-image-hint[hidden]{display:none}
+.content-image-actions{display:flex;gap:8px;flex-wrap:wrap}
+.content-image-hint{font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin:10px 0}
 </style>
 </head>
 <body><div id="app"></div><div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -81,7 +100,7 @@ const STUDY=[['保研与考研怎么选','路径对照图：先了解两条升�
 const CAREER=[['专业能走哪些就业方向','体制内、企业与继续升学的路径地图','邀请回复孩子专业、年级和关注方向'],['应届生求职时间线','分年级求职准备时间线，具体招录以公告为准','私聊了解距离毕业的准备时间'],['公务员、事业单位和选调','三类路径比较卡：查看对应公告和资格要求','收集孩子是否考虑体制内'],['名企岗位都做什么','财务、运营、产品、技术等岗位能力卡','了解感兴趣的岗位与城市'],['实习能帮助解决什么','岗位探索、能力积累、求职验证三类目标','了解有无实习、做过哪些任务'],['家长如何帮忙找信息','官方招聘入口与信息核验清单','邀请分享一个最困惑的求职问题'],['一周就业答疑','就业方向自查表+第一轮免费1V1预约','根据专业、年级邀请初诊'],['就业现状测评','测评字段：专业、年级、实习、目标与时间','发送测评链接并确认回访意愿'],['测评结果怎么看','方向匹配与技能缺口解读示例','询问最希望先解决的一个卡点'],['从专业到岗位','岗位检索记录表：要求、任务与能力证据','收集两类意向岗位'],['城市与岗位怎么选','城市、行业、岗位偏好的讨论清单','梳理家庭与孩子的选择差异'],['简历现状自查','简历检查表：经历、任务、成果与证据','询问是否需要一次简历方向建议'],['免费1V1就业初诊','20—30分钟：方向判断、准备差距与30天行动','确认预约时间和孩子参与意愿'],['第一轮初诊回访','初诊建议表与任务优先级','了解建议是否落地、还有何顾虑'],['体制内准备清单','公告查询、资格核验、笔试与面试准备表','对有意向者梳理考试类别与城市'],['企业招聘准备清单','岗位搜集、简历、投递记录与面试准备','询问目标岗位和近期投递进展'],['寒假实习怎么安排','实习检索与时间安排模板','确认可实习城市、周期与每周天数'],['实习渠道怎么核验','校招平台、企业官网与岗位信息核对表','收集渠道难题，提醒核对岗位真实任务'],['零经历如何补充能力','课程项目、校园实践、作品集的呈现示例','梳理可展示的项目与能力'],['面试前准备什么','自我介绍、行为问题与项目复盘清单','询问最担心的面试环节'],['第二轮1V1开放','岗位匹配与准备方案答疑','邀请有明确岗位需求的家庭预约'],['体制内外如何同时准备','时间、意愿和能力投入的排序表','讨论一条主线与备选方向'],['证书与岗位匹配','从岗位要求反推技能与证书需求','收集想考的证书，核对实际用途'],['岗位清单与行动方案','岗位检索清单模板+每周投递任务表','经同意后对接对应方向老师'],['复诊：本周做了什么','投递、学习和实习准备进度复盘表','回访行动障碍与下一步'],['家长与孩子沟通求职','支持式提问与边界沟通示例','了解孩子真实意愿与支持需求'],['求职信息辨别','岗位内容、合同、收费与承诺核验清单','收集求职过程的疑问'],['二次测评与缺口复盘','前后测评对照及技能补充计划','记录变化与后续咨询意愿'],['本月资源归档','岗位入口、简历模板、答疑与咨询索引','提醒未完成预约者选择合适时间'],['月度复盘与下月任务','30天就业行动计划+持续答疑入口','确认是否需要更具体的规划服务']];
 function makePlan(arr){return arr.map((r,i)=>({day:'D'+(i+1),theme:r[0],content:r[1],action:r[2],owner:'',leadAction:'',status:'待执行',leads:'',materials:[]}));}
 function group(kind){const study=kind==='study';return {name:study?'大学生家长升学交流群':'大学生家长就业交流群',owner:'',audience:study?'关注保研、考研与大学规划的家长':'关注体制内就业、企业求职与实习的家长',link:'',welcome:study?'欢迎加入「大学生家长升学交流群」👋\n\n这里会持续分享绩点与排名、保研考研路径、竞赛科研及分年级准备建议。\n\n建议先完成5分钟升学现状测评：【测评链接】\n完成后可预约一次20—30分钟免费1V1路径初诊，梳理路径建议、主要差距和未来30天行动项。\n\n有问题也可以直接私聊老师，我们一起把孩子的准备思路理清楚。':'欢迎加入「大学生家长就业交流群」👋\n\n这里会分享专业就业方向、体制内外路径、寒暑假实习、简历与求职准备内容。\n\n先完成5分钟就业现状测评：【测评链接】\n可预约一次20—30分钟免费1V1就业初诊，了解方向选择、准备差距和未来30天行动。\n\n欢迎私聊孩子的专业、年级和您最关心的问题。',moments:study?'孩子已经上大学了，你对TA的绩点、专业排名和升学方向了解多少？\n\n我们建了一个大学生家长升学交流群，持续分享：\n① 保研与考研路径梳理\n② 分年级准备清单\n③ 绩点、英语、竞赛与科研资料\n\n还可以完成升学测评，预约免费1V1路径初诊。\n想进群的家长，私信我【升学】，我把入口发给您。':'孩子的专业能做什么？该准备体制内考试，还是先找一段实习？\n\n大学生家长就业交流群开始邀请家长加入，分享就业路径、实习准备、简历模板和岗位信息检索方法。\n\n完成就业现状测评，还可预约一次免费1V1就业初诊。\n需要的家长私信我【就业】，领取资料与进群入口。',poster:'',posterName:'',posterCopy:study?'大学生家长升学交流群\n看懂绩点排名，理清保研考研方向\n升学测评｜分年级资料｜免费1V1路径初诊\n【进群方式/二维码位置】':'大学生家长就业交流群\n理清就业方向，提前准备实习与求职\n就业测评｜简历模板｜免费1V1就业初诊\n【进群方式/二维码位置】',notes:'每天晚8点推送内容；每周安排答疑，按咨询意愿开放1V1初诊。以下为可修改的30天内容模板。',startDate:'2026-12-01',resources:study?[{name:'升学路径与政策核对清单',url:''},{name:'分年级准备时间线',url:''},{name:'保研竞赛白皮书',url:''},{name:'免费1V1路径初诊预约',url:''}]:[{name:'体制内就业一本通',url:''},{name:'寒假实习准备清单',url:''},{name:'简历模板与岗位检索表',url:''},{name:'免费1V1就业初诊预约',url:''}],plan:makePlan(study?STUDY:CAREER)};}
-function funnel(id,name,hook,groupName,note){return {id,name,hook,groupName,note,source:'',add:'',leads:'',newLeads:'',follow:'',orders:'',income:'',sourceLabel:'触达 / 进群人数',addLabel:'新增企微好友',leadLabel:'洗群析出线索',salesLabel:'销售跟进',dealLabel:'预计成单',incomeLabel:'预计收入',addNote:'',salesNote:'1V1需求承接'};}
+function funnel(id,name,hook,groupName,note){return {id,name,hook,groupName,note,source:'',add:'',leads:'',newLeads:'',follow:'',orders:'',income:'',sourceLabel:'触达 / 进群人数',addLabel:'新增企微好友',leadLabel:'洗群析出线索',salesLabel:'销售跟进',dealLabel:'预计成单',contentPages:defaultContentPages(),incomeLabel:'预计收入',addNote:'',salesNote:'1V1需求承接'};}
 const DEFAULT={schemaVersion:3,savedAt:0,copy:{},targets:{income:150000,leads:150,study:{name:'保研',income:90000,leads:90},public:{name:'体制内就业',income:30000,leads:30},finance:{name:'财经',income:30000,leads:30}},sections:{parents:{income:'',leads:''},stock:{income:'',leads:''},student:{income:'',leads:''}},funnels:[funnel('parentStudy','家长升学交流群','测评工具 + 免费1V1初诊','家长升学交流群','面向保研 / 考研升学需求'),funnel('parentCareer','家长就业交流群','测评工具 + 免费1V1初诊','家长就业交流群','面向体制内 / 企业就业 / 实习需求'),funnel('public','体制内就业群','内容运营 + 存量激活','体制内就业群','岗位测评 / 一本通 / 1V1建联'),funnel('intern','名企实习群','内容运营 + 存量激活','名企实习群','实习测评 / 简历资料 / 方向梳理'),funnel('exam','期末云模考群','成绩收集 → 判断需求','期末云模考群','从成绩与规划问题识别需求'),funnel('studentStudy','保研上岸交流群','保研资料 + 免费1V1初诊','保研上岸交流群','学生端路径初诊与规划承接'),funnel('competition','竞赛交流群','保研资料 + 免费1V1初诊','竞赛交流群','竞赛资料 / 组队 / 备赛规划')],groups:{study:group('study'),career:group('career')},results:{date:'2026-12-01',joinTarget:'',joinActual:'',addTarget:'',addActual:'',leadActual:'',incomeActual:'',studyIncome:'',publicIncome:'',financeIncome:'',studyLeads:'',publicLeads:'',financeLeads:'',marketTarget:'',marketActual:'',salesTarget:'',salesActual:''}};
 
 DEFAULT.blocks=[
@@ -98,11 +117,45 @@ function merge(base,src){if(Array.isArray(base)){return base.map((v,i)=>merge(v,
 
 const MATERIAL_TYPES={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',txt:'text/plain',csv:'text/csv',zip:'application/zip'};
 function cleanMaterial(m,i){if(!m||typeof m!=='object'||!Object.values(MATERIAL_TYPES).includes(m.type)||typeof m.data!=='string')return null;const prefix='data:'+m.type+';base64,';if(!m.data.startsWith(prefix)||m.data.length>9*1024*1024||!/^[A-Za-z0-9+/=\r\n]+$/.test(m.data.slice(prefix.length)))return null;return {id:typeof m.id==='string'&&/^[A-Za-z0-9_-]+$/.test(m.id)?m.id:'material'+i,name:typeof m.name==='string'?m.name:'未命名素材',type:m.type,size:Math.max(0,Number(m.size)||0),data:m.data,caption:typeof m.caption==='string'?m.caption:''};}
+function newContentPage(number){
+ return {title:'页面'+number,path:'',image:null};
+}
+function defaultContentPages(){
+ return Array.from({length:6},(_,i)=>newContentPage(i+1));
+}
+function contentImageUrl(path){
+ const value=path.trim();
+ if(!value)return '';
+ try{
+  const url=new URL(value,location.href);
+  if(['http:','https:'].includes(url.protocol))return url.href;
+  if(url.protocol==='file:'&&!/^(?:[a-z][a-z0-9+.-]*:|[\/]{2})/i.test(value))return url.href;
+ }catch{}
+ return '';
+}
 function normalize(src){
  const out=merge(DEFAULT,src);out.schemaVersion=3;out.copy={};
  if(src?.copy&&typeof src.copy==='object'){for(const [k,v]of Object.entries(src.copy)){if(!['__proto__','constructor','prototype'].includes(k)&&typeof v==='string')out.copy[k]=v;}}
  if(Array.isArray(src?.funnels)&&src.funnels.length){out.funnels=src.funnels.slice(0,500).map((r,i)=>merge(DEFAULT.funnels[i]||funnel('import'+i,'新增群','填写引流方式','新增群','填写运营动作'),r));}
  const validId=id=>typeof id==='string'&&/^[A-Za-z][A-Za-z0-9_-]{0,70}$/.test(id)&&!['__proto__','constructor','prototype'].includes(id);
+ const usedFlowIds=new Set();
+ out.funnels.forEach((flow,i)=>{
+  if(!validId(flow.id)||usedFlowIds.has(flow.id)){
+   let candidate='flowLegacy'+i;
+   while(usedFlowIds.has(candidate))candidate+='x';
+   flow.id=candidate;
+  }
+  usedFlowIds.add(flow.id);
+  const pages=src?.funnels?.[i]?.contentPages;
+  if(Array.isArray(pages))flow.contentPages=pages.map((page,j)=>{
+   const image=cleanMaterial(page?.image,j);
+   return {
+    title:typeof page?.title==='string'?page.title:newContentPage(j+1).title,
+    path:typeof page?.path==='string'?page.path:'',
+    image:image?.type.startsWith('image/')?image:null
+   };
+  });
+ });
  const seenBlocks=new Set();out.blocks=(Array.isArray(src?.blocks)?src.blocks:DEFAULT.blocks).slice(0,200).filter(b=>b&&validId(b.id)&&!seenBlocks.has(b.id)&&seenBlocks.add(b.id)).map(b=>{const base=DEFAULT.blocks.find(x=>x.id===b.id)||{id:b.id,title:'阶段内容',sub:'填写运营方向与执行重点',icon:'▦',tone:'',rows:[],custom:true};const block=merge(base,b);block.custom=b.custom===true||b.custom==='true';block.rows=(Array.isArray(b.rows)?b.rows:base.rows).filter(i=>Number.isInteger(i)&&i>=0&&i<out.funnels.length);return block;});
  const ids=new Set(out.blocks.map(b=>b.id));const seenPhases=new Set();out.phases=(Array.isArray(src?.phases)?src.phases:DEFAULT.phases).slice(0,100).filter(p=>p&&validId(p.id)&&!seenPhases.has(p.id)&&seenPhases.add(p.id)).map(p=>{const base=DEFAULT.phases.find(x=>x.id===p.id)||{id:p.id,label:'新增阶段',date:'点击填写日期',name:'新阶段运营计划',summary:'填写阶段重点',note:'',tags:['填写关键动作'],blocks:[],custom:true};const phase=merge(base,p);phase.custom=p.custom===true||p.custom==='true';phase.tags=(Array.isArray(p.tags)?p.tags:base.tags).slice(0,MAX_PHASE_ACTIONS).map(x=>typeof x==='string'?x:'');phase.blocks=[...new Set((Array.isArray(p.blocks)?p.blocks:base.blocks).filter(id=>ids.has(id)))];return phase;});
  out.sections={};for(const b of out.blocks)out.sections[b.id]=merge({income:'',leads:''},src?.sections?.[b.id]);
@@ -152,7 +205,7 @@ function sidebar(){return `<aside class="sidebar"><div><div class="nav-label">�
 function goals(){let cards='';for(const [key,tone]of [['study','blue'],['public','green'],['finance','purple']]){cards+=`<article class="goal-card business" data-tone="${tone}"><div class="business-name"><i class="dot ${tone}"></i>${edit('targets.'+key+'.name',state.targets[key].name)}</div><div class="bigline">${number('targets.'+key+'.income','0','',state.targets[key].name+'业绩目标')}<span class="unit">${text('yuan'+key,'元')}</span></div><div class="smallrow">${text('biz'+key,'线索')}${number('targets.'+key+'.leads','0','minor-number',state.targets[key].name+'线索目标')} ${text('line'+key,'条')}<span>· ${calc(()=>percent(state.targets[key].income,state.targets.income))} 业绩占比</span><span>· ${calc(()=>percent(state.targets[key].leads,state.targets.leads))} 线索占比</span></div><div class="mini-track">${calc(()=>`<i style="width:${Math.min(100,pct(state.targets[key].income,state.targets.income)||0)}%"></i>`)}</div></article>`;}
 return `<section id="goals" class="section"><div class="section-head"><div class="section-name"><i class="section-mark"></i><h2>${text('goalTitle','12月目标拆解')}</h2></div><div class="caption">${text('goalHint','目标值可修改，业务占比自动计算')}</div></div><div class="goal-grid"><article class="goal-card feature"><label class="label">${text('incomeGoalTitle','12月业绩目标')}</label><div class="bigline">${number('targets.income','150000','','12月总业绩目标')}<span class="unit">${text('incomeUnit','元')}</span></div><div class="smallrow">${calc(()=>`即 ${fmt(n(state.targets.income)/10000)} 万元`)}<span>· ${text('incomeGoalSub','月度收入目标')}</span></div></article><article class="goal-card lead-feature"><label class="label">${text('leadGoalTitle','新增有效线索目标')}</label><div class="bigline">${number('targets.leads','150','','12月总线索目标')}<span class="unit">${text('leadUnit','条')}</span></div><div class="smallrow">${text('leadGoalSub','仅计算新增客户有效线索')}</div></article>${cards}</div><div class="audit">${calc(()=>{const income=['study','public','finance'].reduce((s,k)=>s+n(state.targets[k].income),0),leads=['study','public','finance'].reduce((s,k)=>s+n(state.targets[k].leads),0);return `<span class="${income!==n(state.targets.income)||leads!==n(state.targets.leads)?'warning':''}">业务拆解合计：${fmt(income)} 元 / ${fmt(leads)} 条${income!==n(state.targets.income)?' · 业绩较总目标差 '+fmt(Math.abs(income-n(state.targets.income)))+' 元':''}${leads!==n(state.targets.leads)?' · 线索较总目标差 '+fmt(Math.abs(leads-n(state.targets.leads)))+' 条':''}</span>`;})}</div></section>`;}
 function schedule(){return `<section id="plan" class="section"><div class="section-head"><div class="section-name"><i class="section-mark"></i><h2>${text('planTitle','12月运营计划')}</h2></div><button class="primary no-print" data-action="add-phase">＋ 新增阶段</button></div><p class="caption plan-hint">${text('planHint','先建联、再识别需求、持续销售承接')}</p><div class="schedule">${state.phases.map((phase,i)=>{const p='phases.'+i;return `<article class="schedule-card" data-phase-tone="${i%6}" id="schedule-${e(phase.id)}"><div class="date-tile"><small>${edit(p+'.label',phase.label)}</small><strong>${edit(p+'.date',phase.date)}</strong></div><div class="schedule-text"><h3>${edit(p+'.name',phase.name)}</h3><div class="action-label">关键动作</div><div class="tags" role="group" aria-label="关键动作">${phase.tags.map((tag,j)=>`<span class="tag">${edit(p+'.tags.'+j,tag)}</span>`).join('')}<button type="button" class="add-phase-action no-print" data-action="add-phase-action" data-key="${e(phase.id)}">＋ 新增关键动作</button></div><p class="caption stage-note">${edit(p+'.note',phase.note)}</p><div class="phase-card-actions no-print"><a class="phase-jump" href="#${e(phase.id)}">查看阶段内容</a><button class="text-btn danger" data-action="remove-phase" data-key="${e(phase.id)}">删除阶段</button></div></div></article>`;}).join('')}</div></section>`;}
-function flow(i,key){const r=state.funnels[i],p='funnels.'+i;const editableLabel=(key)=>edit(p+'.'+key,r[key]);const arrow='<div class="flow-arrow" aria-hidden="true">→</div>';return `<div class="flow-row"><div class="flow-intro"><div class="row-name">${edit(p+'.name',r.name)}</div><div class="row-hook">${edit(p+'.hook',r.hook)}</div><div class="row-note">${edit(p+'.note',r.note)}</div><button class="text-btn danger delete-flow no-print" data-action="remove-funnel" data-key="${e(key)}" data-index="${i}">删除转化链路</button></div>${arrow}<div class="step source"><h4>${edit(p+'.groupName',r.groupName)}</h4><div class="amount">${number(p+'.source','XX','',r.name+'触达或进群人数')}<small>人</small></div><div class="detail">${editableLabel('sourceLabel')}</div></div>${arrow}<div class="step"><h4>${editableLabel('addLabel')}</h4><div class="amount">${number(p+'.add','XX','',r.name+'新增企微好友')}<small>人</small></div><div class="detail">加微率 ${calc(()=>percent(state.funnels[i].add,state.funnels[i].source))}</div></div>${arrow}<div class="step leads"><h4>${editableLabel('leadLabel')}</h4><div class="amount">${number(p+'.leads','XX','',r.name+'总析出线索')}<small>条</small></div><div class="detail new-leads"><span>新增有效</span>${number(p+'.newLeads','XX','',r.name+'新增有效线索')}<span>条</span></div></div>${arrow}<div class="step deals"><h4>${editableLabel('dealLabel')}</h4><div class="amount">${number(p+'.orders','XX','',r.name+'预计成单数')}<small>单</small></div></div>${arrow}<div class="step income"><h4>${editableLabel('incomeLabel')}</h4><div class="amount">${number(p+'.income','XX','',r.name+'预计收入')}<small>元</small></div><div class="detail">${calc(()=>`业绩占比 ${percent(state.funnels[i].income,state.targets.income)}`)}</div></div></div>`;}
+function flow(i,key){const r=state.funnels[i],p='funnels.'+i;const editableLabel=(key)=>edit(p+'.'+key,r[key]);const arrow='<div class="flow-arrow" aria-hidden="true">→</div>';return `<div class="flow-card" id="flow-${e(r.id)}"><div class="flow-row"><div class="flow-intro"><div class="row-name">${edit(p+'.name',r.name)}</div><div class="row-hook">${edit(p+'.hook',r.hook)}</div><div class="row-note">${edit(p+'.note',r.note)}</div><button class="text-btn danger delete-flow no-print" data-action="remove-funnel" data-key="${e(key)}" data-index="${i}">删除转化链路</button></div>${arrow}<div class="step source"><h4>${edit(p+'.groupName',r.groupName)}</h4><div class="amount">${number(p+'.source','XX','',r.name+'触达或进群人数')}<small>人</small></div><div class="detail">${editableLabel('sourceLabel')}</div></div>${arrow}<div class="step"><h4>${editableLabel('addLabel')}</h4><div class="amount">${number(p+'.add','XX','',r.name+'新增企微好友')}<small>人</small></div><div class="detail">加微率 ${calc(()=>percent(state.funnels[i].add,state.funnels[i].source))}</div></div>${arrow}<div class="step leads"><h4>${editableLabel('leadLabel')}</h4><div class="amount">${number(p+'.leads','XX','',r.name+'总析出线索')}<small>条</small></div><div class="detail new-leads"><span>新增有效</span>${number(p+'.newLeads','XX','',r.name+'新增有效线索')}<span>条</span></div></div>${arrow}<div class="step deals"><h4>${editableLabel('dealLabel')}</h4><div class="amount">${number(p+'.orders','XX','',r.name+'预计成单数')}<small>单</small></div></div>${arrow}<div class="step income"><h4>${editableLabel('incomeLabel')}</h4><div class="amount">${number(p+'.income','XX','',r.name+'预计收入')}<small>元</small></div><div class="detail">${calc(()=>`业绩占比 ${percent(state.funnels[i].income,state.targets.income)}`)}</div></div></div><div class="flow-config-actions no-print"><a class="button" href="#group-content/${e(r.id)}">配置群内容</a></div></div>`;}
 function module(key,title,sub,icon,tone){return `<article class="module" id="block-${e(key)}"><div class="module-head"><div class="module-title"><div class="module-icon ${tone}">${icon}</div><div><h3>${text(key+'Title',title)}</h3><p class="caption">${text(key+'Sub',sub)}</p></div></div><div class="module-metrics"><div class="mini-metric"><label>${text(key+'IncomeTitle','预计业绩')}</label><div class="value">${number('sections.'+key+'.income','自动汇总','',title+'预计业绩')}<small>元</small></div><div class="caption">${calc(()=>`${fmt(subtotal(key,'income'))} 元 · 占月业绩 ${percent(subtotal(key,'income'),state.targets.income)}`)}</div><div class="budget-progress">${calc(()=>progress(subtotal(key,'income'),state.targets.income))}</div></div><div class="mini-metric"><label>${text(key+'LeadsTitle','预计新增有效线索')}</label><div class="value">${number('sections.'+key+'.leads','自动汇总','',title+'预计线索')}<small>条</small></div><div class="caption">${calc(()=>`${fmt(subtotal(key,'leads'))} 条 · 占月线索 ${percent(subtotal(key,'leads'),state.targets.leads)}`)}</div><div class="budget-progress">${calc(()=>progress(subtotal(key,'leads'),state.targets.leads))}</div></div></div></div><div class="module-tools"><span class="caption">${text(key+'ManualHint','上方留空时按链路自动汇总；填写数字可设手动预算。')} <button class="text-btn" data-action="auto" data-key="${key}">恢复自动汇总</button></span><div class="content-tools no-print"><button data-action="add-funnel" data-key="${e(key)}">新增转化链路</button>${state.blocks.find(b=>b.id===key)?.custom?`<button class="text-btn danger" data-action="remove-block" data-key="${e(key)}">移除内容</button>`:''}</div>${key==='parents'?'<div style="display:flex;gap:8px;flex-wrap:wrap"><a href="#group/study" target="_blank" rel="noopener" class="button">配置家长升学群</a><a href="#group/career" target="_blank" rel="noopener" class="button">配置家长就业群</a></div>':''}</div><div class="flow-scroll">${blockRows(key).length?blockRows(key).map(i=>flow(i,key)).join(''):'<p class="flow-empty">暂无转化链路，点击上方“新增转化链路”添加。</p>'}</div><div class="row-alert">${calc(()=>blockRows(key).map(i=>{const r=state.funnels[i],bad=[];if(r.source!==''&&n(r.add)>n(r.source))bad.push('加微人数大于触达/进群人数');if(r.leads!==''&&n(r.newLeads)>n(r.leads))bad.push('新增有效大于总析出');return bad.length?e(r.name)+'：'+bad.join('、'):'';}).filter(Boolean).join('；'))}</div></article>`;}
 function plans(){return state.phases.map((phase,i)=>{const p='phases.'+i;return `<section id="${e(phase.id)}" class="section phase-section" data-phase-tone="${i%6}"><div class="phase-header"><span class="phase-pill">${edit(p+'.label',phase.label)}</span><h2>${edit(p+'.date',phase.date)}</h2><div class="line"></div><span class="caption stage-summary">${edit(p+'.summary',phase.summary)}</span><div class="stage-actions no-print"><button class="primary" data-action="add-content" data-key="${e(phase.id)}">＋ 增加阶段内容</button><button class="text-btn danger" data-action="remove-phase" data-key="${e(phase.id)}">删除阶段</button></div></div>${phase.blocks.length?phase.blocks.map(id=>{const b=state.blocks.find(x=>x.id===id);return b?module(b.id,b.title,b.sub,b.icon,b.tone):'';}).join(''):`<div class="stage-empty">点击“增加阶段内容”，添加本阶段的运营模块与转化链路。</div>`}${i===0?`<p class="funnel-hint">${text('leadRule','线索口径：总析出与其中新增有效分开填写；150条目标仅汇总新增客户有效线索，存量激活不重复计入。')}</p>`:''}</section>`;}).join('')+`<div class="totals-strip plan-totals" id="plan-totals"><div><span class="caption">${text('allIncomeTitle','运营计划预计业绩合计')}</span><strong>${calc(()=>fmt(planTotal('income')))}<span>元</span></strong></div><div><span class="caption">${text('allLeadsTitle','预计新增有效线索合计')}</span><strong>${calc(()=>fmt(planTotal('leads')))}<span>条</span></strong></div><div><span class="caption">${text('allCoverageTitle','计划目标覆盖')}</span><strong>${calc(()=>percent(planTotal('income'),state.targets.income))}<span>业绩</span> / ${calc(()=>percent(planTotal('leads'),state.targets.leads))}<span>线索</span></strong></div></div>`;}
 function resultRow(id,label,sub,targetPath,actualPath,unit,business=false){return `<tr class="${business?'business-row':''}"><td><div class="metric-name">${text('result'+id,label)}</div>${sub?'<div class="metric-sub">'+text('resultSub'+id,sub)+'</div>':''}</td><td><div class="stat">${number(targetPath,'XX','',label+'目标')}<small>${e(unit)}</small></div>${targetPath.startsWith('targets.')?'<div class="sub-stat">与顶部目标联动</div>':''}</td><td><div class="stat">${number(actualPath,'XX','',label+'实际完成')}<small>${e(unit)}</small></div></td><td>${calc(()=>progress(get(actualPath),get(targetPath)))}</td></tr>`;}
@@ -173,18 +226,147 @@ function readFileData(file){return new Promise((resolve,reject)=>{const reader=n
 async function uploadMaterials(key,day,files){if(!state.groups[key]?.plan[day])return;const valid=[],issues=[];for(const file of files){const ext=file.name.split('.').at(-1).toLowerCase(),type=MATERIAL_TYPES[ext];if(!type){issues.push(file.name+'：格式暂不支持');continue;}if(file.size>6*1024*1024){issues.push(file.name+'：超过6MB');continue;}valid.push({file,type});}let added=0;for(const {file,type}of valid){try{const raw=await readFileData(file);state.groups[key].plan[day].materials.push({id:uniqueId('material'),name:file.name,type,size:file.size,data:'data:'+type+';base64,'+raw.slice(raw.indexOf(',')+1),caption:''});added++;}catch{issues.push(file.name+'：读取失败');}}if(added){save();render();}toast((added?'已上传'+added+'份素材，可在素材展现页面查看':'未上传素材')+(issues.length?'；'+issues.join('；'):''));}
 function groupPage(key){const g=state.groups[key],p='groups.'+key;const planRows=g.plan.map((r,i)=>{const rp=p+'.plan.'+i;return `<tr><td><input aria-label="运营日编号" value="${e(r.day)}" data-bind="${rp}.day">${calc(()=>planDate(state.groups[key],i))}</td><td><textarea rows="2" aria-label="第${i+1}天主题" data-bind="${rp}.theme">${e(r.theme)}</textarea></td><td><textarea rows="3" aria-label="第${i+1}天内容与资料" data-bind="${rp}.content">${e(r.content)}</textarea></td><td><textarea rows="3" aria-label="第${i+1}天建联动作" data-bind="${rp}.action">${e(r.action)}</textarea></td><td class="plan-material-cell">${calc(()=>materialThumbnail(key,i))}<a class="material-open" href="#materials/${key}/${i}" target="_blank" rel="noopener">${calc(()=>`素材展现（${state.groups[key].plan[i].materials.length}）`)}</a>${uploadMaterialButton(key,i,'上传')}</td><td>${dailyLeadInput(rp+'.leads','第'+(i+1)+'天线索析出数')}</td><td><textarea rows="3" aria-label="第${i+1}天线索建联动作" placeholder="填写实际建联动作" data-bind="${rp}.leadAction">${e(r.leadAction)}</textarea></td><td><select aria-label="第${i+1}天状态" data-bind="${rp}.status">${['待执行','准备中','已推送','已完成'].map(x=>`<option ${r.status===x?'selected':''}>${x}</option>`).join('')}</select></td></tr>`;}).join('');return `${header()}<main class="group-main"><div class="crumb"><a href="#">作战图总览</a><span>/</span><span>家长群工作台</span></div><div class="hero"><div><div class="eyebrow">${text('groupEyebrow','PARENT COMMUNITY WORKSPACE')}</div><h1>${calc(()=>e(state.groups[key].name))}</h1><p class="sub">${text('groupSub','群配置、引流物料、福利资料与30天内容，在这里统一维护。')}</p></div><a href="#" class="button">返回作战图</a></div><div class="group-tabs"><a href="#group/study" class="${key==='study'?'selected':''}">家长升学群</a><a href="#group/career" class="${key==='career'?'selected':''}">家长就业群</a></div><div class="group-grid"><section class="panel"><div class="panel-title"><h2>${text('groupBaseTitle','群基础配置')}</h2><span class="caption">${text('groupEditable','全部支持手动修改')}</span></div>${field(p+'.name','群名称')}<div class="two-fields">${field(p+'.owner','群负责人')}${field(p+'.audience','目标人群')}</div>${field(p+'.link','测评 / 入群 / 预约链接')}<div class="panel-title" style="margin-top:25px"><h2>${text('welcomeTitle','加群欢迎语')}</h2><button data-action="copy" data-path="${p}.welcome">复制文案</button></div>${area(p+'.welcome','欢迎语内容（可替换测评链接）',9)}</section><section class="panel"><div class="panel-title"><h2>${text('posterTitle','引流海报')}</h2><span class="caption">${text('posterHint','上传后随HTML保存')}</span></div><div class="poster-zone" id="poster-preview">${posterPreview(g)}</div><div class="poster-actions"><label class="button upload-button">上传 / 替换海报<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-poster="${key}"></label><button data-action="remove-poster" data-key="${key}">移除海报</button></div><div class="file-name" id="poster-filename">${e(g.posterName)}</div><div class="caption" style="margin:9px 0 17px">PNG / JPG / WebP / GIF，单张不超过6MB。</div>${area(p+'.posterCopy','海报文字内容 / 排版备注',5)}</section><section class="panel"><div class="panel-title"><h2>${text('momentsTitle','朋友圈引流话术')}</h2><button data-action="copy" data-path="${p}.moments">复制文案</button></div>${area(p+'.moments','朋友圈文案',10)}</section><section class="panel"><div class="panel-title"><h2>${text('resourcesTitle','家长群福利资料')}</h2><button data-action="add-resource" data-key="${key}">添加资料</button></div><div class="resource-labels"><span>资料名称</span><span>领取链接 / 位置备注</span><span></span></div><div class="library-list">${g.resources.map((r,i)=>`<div class="resource-item"><input aria-label="资料名称" value="${e(r.name)}" placeholder="资料名称" data-bind="${p}.resources.${i}.name"><input aria-label="资料领取链接" value="${e(r.url)}" placeholder="链接或存放位置" data-bind="${p}.resources.${i}.url"><button aria-label="删除资料" data-action="delete-resource" data-key="${key}" data-index="${i}">×</button></div>`).join('')}</div><div style="margin-top:20px">${area(p+'.notes','群运营节奏 / 备注',4)}</div></section><section class="panel full" id="plan30"><div class="panel-title"><div><h2>${text('plan30Title','30天运营计划表')}</h2><p class="caption" style="margin-top:6px">${text('plan30Hint','认知梳理 → 现状测评 → 方案共创 → 复诊行动；内容模板可按实际情况改写。')}</p></div><div class="plan-meta">${field(p+'.startDate','启动日期','date')}<span class="plan-counter">${calc(()=>`${state.groups[key].plan.filter(x=>x.status==='已完成').length} / 30 天已完成`)}</span><span class="plan-counter lead-summary">累计析出 ${calc(()=>fmt(groupLeadTotal(key)))} 条</span><a class="button" href="#materials/${key}/0" target="_blank" rel="noopener">素材展现页面</a><button data-action="csv" data-key="${key}">导出计划表 CSV</button></div></div><div class="plan-scroll"><table class="plan-table"><colgroup><col style="width:6%"><col style="width:12%"><col style="width:21%"><col style="width:19%"><col style="width:11%"><col style="width:7%"><col style="width:15%"><col style="width:9%"></colgroup><thead><tr><th>${text('planColDay','运营日 / 日期')}</th><th>${text('planColTheme','内容主题')}</th><th>${text('planColContent','推送内容 / 福利资料')}</th><th>${text('planColAction','私聊建联 / 1V1动作')}</th><th>${text('planColMaterials','运营素材')}</th><th>${text('planColLeads','线索析出数')}</th><th>${text('planColLeadAction','线索建联动作')}</th><th>${text('planColStatus','状态')}</th></tr></thead><tbody>${planRows}</tbody></table></div></section></div><footer class="footer" style="margin-top:22px"><span>${text('groupFooter','内容与作战图一同保存，导出HTML可带走完整配置。')}</span><span>12月 · 家长群运营</span></footer></main>`;}
 function posterPreview(g){return g.poster?`<img src="${e(g.poster)}" alt="已上传的家长群引流海报">`:'<div class="poster-empty"><div class="poster-symbol">▧</div>上传你的引流海报<br>可保存并随时替换</div>';}
-function render(){calcs=[];const groupMatch=location.hash.match(/^#group\/(study|career)$/),materialMatch=location.hash.match(/^#materials\/(study|career)\/(\d{1,2})$/);document.getElementById('app').innerHTML=materialMatch?materialsPage(materialMatch[1],Math.min(29,+materialMatch[2])):groupMatch?groupPage(groupMatch[1]):mainPage();updateNav();}
+function currentContentFlow(){
+ const match=location.hash.match(/^#group-content\/([A-Za-z][A-Za-z0-9_-]*)$/);
+ if(!match)return null;
+ const index=state.funnels.findIndex(flow=>flow.id===match[1]);
+ return state.blocks.some(block=>block.rows.includes(index))?{flow:state.funnels[index],index}:null;
+}
+function contentImageMarkup(page,position){
+ const src=page.image?.data||contentImageUrl(page.path);
+ if(!src)return '<span>暂无图片</span>';
+ return `<img src="${e(src)}" alt="${e(page.title||'页面'+(position+1))}预览"><span class="preview-error" hidden>图片加载失败，请检查图片路径或重新上传。</span>`;
+}
+function contentPageCard(page,i,flow,index){
+ const path='funnels.'+index+'.contentPages.'+i;
+ const attrs=`data-key="${e(flow.id)}" data-index="${i}"`;
+ const imageAccept='image/png,image/jpeg,image/webp,image/gif';
+ return `<article class="panel group-content-card">
+  ${field(path+'.title','页面'+(i+1)+'标题')}
+  <div class="content-image-preview">${contentImageMarkup(page,i)}</div>
+  <div class="field no-print">
+   <label for="content-path-${i}">图片路径</label>
+   <input id="content-path-${i}" type="text" value="${e(page.path)}" placeholder="https://… 或 images/海报.png" data-content-path ${attrs}>
+  </div>
+  <p class="content-image-hint" ${page.image?'':'hidden'}>${e(page.image?.name)}</p>
+  <div class="content-image-actions no-print">
+   <input type="file" id="content-upload-${i}" hidden accept="${imageAccept}" data-content-upload ${attrs}>
+   <button type="button" data-action="choose-content-image" data-index="${i}">${page.image?'替换图片':'上传图片'}</button>
+   <button type="button" data-action="clear-content-image" ${attrs} ${page.image||page.path?'':'hidden'}>移除图片</button>
+   <button type="button" class="danger quiet" data-action="remove-content-page" ${attrs}>删除页面</button>
+  </div>
+ </article>`;
+}
+function groupContentPage(flow,index){
+ return `${header()}<main class="group-main group-content-main">
+  <div class="crumb"><a href="#flow-${e(flow.id)}">作战图总览</a><span>/</span><span>配置群内容</span></div>
+  <div class="hero"><div><div class="eyebrow">群内容配置</div>
+   <h1>${e(flow.groupName||flow.name||'未命名群')}</h1>
+   <p class="sub">填写页面标题，粘贴图片路径或上传图片。</p></div>
+   <a href="#flow-${e(flow.id)}" class="button">返回转化链路</a>
+  </div>
+  <div class="group-content-tools no-print">
+   <p>支持 PNG、JPG、WebP、GIF，每张最大 6 MB。</p>
+   <button class="primary" data-action="add-content-page" data-key="${e(flow.id)}">＋ 新增页面</button>
+  </div>
+  <div class="group-content-grid">${flow.contentPages.map((page,i)=>contentPageCard(page,i,flow,index)).join('')}</div>
+ </main>`;
+}
+function refreshContentImage(flow,page){
+ if(currentContentFlow()?.flow!==flow)return;
+ const i=flow.contentPages.indexOf(page);
+ const input=document.getElementById('content-path-'+i),card=input?.closest('.group-content-card');
+ if(!card)return;
+ input.value=page.path;
+ const preview=card.querySelector('.content-image-preview');
+ preview.classList.remove('is-broken');
+ preview.innerHTML=contentImageMarkup(page,i);
+ const hint=card.querySelector('.content-image-hint');
+ hint.textContent=page.image?.name||'';
+ hint.hidden=!page.image;
+ card.querySelector('[data-action="choose-content-image"]').textContent=page.image?'替换图片':'上传图片';
+ card.querySelector('[data-action="clear-content-image"]').hidden=!(page.image||page.path);
+}
+const pendingContentUploads=new WeakMap();
+async function uploadContentImage(flow,page,file){
+ if(!page||!file)return;
+ if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)){toast('请选择 PNG、JPG、WebP 或 GIF 图片');return;}
+ if(file.size>6*1024*1024){toast('图片超过 6 MB，请换一张较小的图片');return;}
+ const ticket={};
+ pendingContentUploads.set(page,ticket);
+ try{
+  const data=await readFileData(file);
+  if(pendingContentUploads.get(page)!==ticket||!state.funnels.includes(flow)||!flow.contentPages.includes(page))return;
+  const image=cleanMaterial({type:file.type,data,name:file.name,size:file.size},0);
+  if(!image){toast('图片读取失败，请换一张图片');return;}
+  page.image=image;
+  page.path='';
+  save();
+  refreshContentImage(flow,page);
+  toast('图片已上传');
+ }catch{toast('图片读取失败，请重试');}
+}
+document.addEventListener('error',ev=>{
+ if(ev.target.matches?.('.content-image-preview img'))ev.target.parentElement.classList.add('is-broken');
+},true);
+function render(){calcs=[];const groupMatch=location.hash.match(/^#group\/(study|career)$/),materialMatch=location.hash.match(/^#materials\/(study|career)\/(\d{1,2})$/);const content=currentContentFlow();document.getElementById('app').innerHTML=content?groupContentPage(content.flow,content.index):materialMatch?materialsPage(materialMatch[1],Math.min(29,+materialMatch[2])):groupMatch?groupPage(groupMatch[1]):mainPage();updateNav();}
 function updateNav(){const hash=location.hash||'#goals';document.querySelectorAll('.sidebar .nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')===hash));}
 function downloadBlob(content,name,type){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);}
 function exportHTML(){save();const doc=document.documentElement.cloneNode(true);doc.querySelector('#embedded-state').textContent=JSON.stringify(state).replace(/</g,'\\u003c');doc.querySelector('#app').innerHTML='';doc.querySelector('#toast').textContent='';doc.querySelector('#toast').classList.remove('visible');doc.querySelector('#reset-dialog').removeAttribute('open');const preview=doc.querySelector('#material-preview-dialog');preview.removeAttribute('open');preview.querySelector('img').removeAttribute('src');preview.querySelector('img').alt='';preview.querySelector('a').removeAttribute('href');preview.querySelector('a').removeAttribute('download');preview.querySelector('strong').textContent='素材图片预览';downloadBlob('<!doctype html>\n'+doc.outerHTML,'12月私域运营作战图.html','text/html;charset=utf-8');toast('已导出HTML，包含当前数据和海报');}
 function csvExport(key){const g=state.groups[key];const safe=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};const rows=[['运营日','日期','主题','推送内容/福利资料','私聊建联/1V1动作','素材文件','线索析出数','线索建联动作','状态'],...g.plan.map((r,i)=>[r.day,planDate(g,i),r.theme,r.content,r.action,r.materials.map(m=>m.name).join('；'),r.leads,r.leadAction,r.status])];downloadBlob('\ufeff'+rows.map(row=>row.map(safe).join(',')).join('\r\n'),g.name+'_30天运营计划.csv','text/csv;charset=utf-8');toast('已导出30天运营计划表');}
-document.addEventListener('input',ev=>{const el=ev.target;if(!el.dataset.bind)return;let val=el.isContentEditable?el.textContent:el.value;if(el.dataset.count==='true'&&val!==''){val=String(Math.max(0,Math.floor(Number(val)||0)));el.value=val;}if(el.type==='number'&&val!==''&&+val<0){val='0';el.value=val;}set(el.dataset.bind,val);syncFields(el.dataset.bind,val,el);changed();});
-document.addEventListener('change',async ev=>{const el=ev.target;if(el.dataset.bind){let value=el.value;if(el.dataset.count==='true'&&value!==''){value=String(Math.max(0,Math.floor(Number(value)||0)));el.value=value;}if(el.type==='number'&&value!==''&&+value<0){value='0';el.value=value;}set(el.dataset.bind,value);syncFields(el.dataset.bind,value,el);changed();}if(el.dataset.poster){const file=el.files?.[0];if(!file)return;if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)){toast('请选择PNG、JPG、WebP或GIF图片');return;}if(file.size>6*1024*1024){toast('图片超过6MB，请换一张较小的海报');return;}const reader=new FileReader();reader.onload=()=>{const g=state.groups[el.dataset.poster];g.poster=String(reader.result);g.posterName=file.name;document.getElementById('poster-preview').innerHTML=posterPreview(g);document.getElementById('poster-filename').textContent=file.name;changed();toast('海报已上传，可导出HTML保留');};reader.onerror=()=>toast('图片读取失败，请重试');reader.readAsDataURL(file);}if(el.dataset.materialGroup){await uploadMaterials(el.dataset.materialGroup,+el.dataset.materialDay,[...(el.files||[])]);el.value='';}if(el.dataset.materialDaySelect){location.hash='#materials/'+el.dataset.materialDaySelect+'/'+el.value;}});
+document.addEventListener('input',ev=>{const el=ev.target;if(el.hasAttribute('data-content-path'))el.setCustomValidity('');if(!el.dataset.bind)return;let val=el.isContentEditable?el.textContent:el.value;if(el.dataset.count==='true'&&val!==''){val=String(Math.max(0,Math.floor(Number(val)||0)));el.value=val;}if(el.type==='number'&&val!==''&&+val<0){val='0';el.value=val;}set(el.dataset.bind,val);syncFields(el.dataset.bind,val,el);changed();});
+document.addEventListener('change',async ev=>{const el=ev.target;
+if(el.hasAttribute('data-content-path')||el.hasAttribute('data-content-upload')){
+ const flow=state.funnels.find(item=>item.id===el.dataset.key),page=flow?.contentPages[+el.dataset.index];
+ if(!page)return;
+ if(el.hasAttribute('data-content-upload')){
+  const file=el.files?.[0];
+  el.value='';
+  await uploadContentImage(flow,page,file);
+ }else{
+  const value=el.value.trim();
+  if(value&&!contentImageUrl(value)){el.setCustomValidity('请输入有效的图片网址或相对路径');el.reportValidity();return;}
+  if(page.path===value)return;
+  el.setCustomValidity('');
+  pendingContentUploads.delete(page);
+  page.path=value;
+  page.image=null;
+  save();
+  refreshContentImage(flow,page);
+ }
+ return;
+}
+if(el.dataset.bind){let value=el.value;if(el.dataset.count==='true'&&value!==''){value=String(Math.max(0,Math.floor(Number(value)||0)));el.value=value;}if(el.type==='number'&&value!==''&&+value<0){value='0';el.value=value;}set(el.dataset.bind,value);syncFields(el.dataset.bind,value,el);changed();}if(el.dataset.poster){const file=el.files?.[0];if(!file)return;if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)){toast('请选择PNG、JPG、WebP或GIF图片');return;}if(file.size>6*1024*1024){toast('图片超过6MB，请换一张较小的海报');return;}const reader=new FileReader();reader.onload=()=>{const g=state.groups[el.dataset.poster];g.poster=String(reader.result);g.posterName=file.name;document.getElementById('poster-preview').innerHTML=posterPreview(g);document.getElementById('poster-filename').textContent=file.name;changed();toast('海报已上传，可导出HTML保留');};reader.onerror=()=>toast('图片读取失败，请重试');reader.readAsDataURL(file);}if(el.dataset.materialGroup){await uploadMaterials(el.dataset.materialGroup,+el.dataset.materialDay,[...(el.files||[])]);el.value='';}if(el.dataset.materialDaySelect){location.hash='#materials/'+el.dataset.materialDaySelect+'/'+el.value;}});
 document.addEventListener('paste',ev=>{if(ev.target.isContentEditable){ev.preventDefault();const plain=(ev.clipboardData||window.clipboardData).getData('text/plain');const sel=window.getSelection();if(sel&&sel.rangeCount){const range=sel.getRangeAt(0);range.deleteContents();const node=document.createTextNode(plain);range.insertNode(node);range.setStartAfter(node);range.collapse(true);sel.removeAllRanges();sel.addRange(range);ev.target.dispatchEvent(new Event('input',{bubbles:true}));}}});
 document.addEventListener('keydown',ev=>{if(ev.target.isContentEditable&&ev.key==='Enter'){ev.preventDefault();ev.target.blur();}});
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-action]');if(!b)return;const action=b.dataset.action,key=b.dataset.key;
 
 
+if(action==='choose-content-image')document.getElementById('content-upload-'+b.dataset.index)?.click();
+if(['add-content-page','remove-content-page','clear-content-image'].includes(action)){
+ const flow=state.funnels.find(item=>item.id===key);
+ if(!flow)return;
+ const pages=flow.contentPages,index=+b.dataset.index,page=pages[index];
+ if(action==='add-content-page'){
+  let number=pages.length+1;
+  while(pages.some(item=>item.title==='页面'+number))number++;
+  pages.push(newContentPage(number));
+ }else if(!page)return;
+ else if(action==='remove-content-page'){
+  if(!window.confirm('删除这一页的标题和图片？'))return;
+  pages.splice(index,1);
+ }else{
+  pendingContentUploads.delete(page);
+  page.path='';
+  page.image=null;
+ }
+ save();
+ render();
+ if(action==='add-content-page'){
+  const card=document.querySelector('.group-content-card:last-child');
+  card?.querySelector('input')?.focus();
+ }
+}
 if(action==='preview-material')openMaterialPreview(key,+b.dataset.day,+b.dataset.index);
 if(action==='close-material-preview')document.getElementById('material-preview-dialog').close();
 if(action==='remove-funnel'){const block=state.blocks.find(x=>x.id===key),index=+b.dataset.index;if(block?.rows.includes(index)&&window.confirm('删除这条转化链路及填写的数字？')){block.rows=block.rows.filter(i=>i!==index);if(!state.blocks.some(x=>x.rows.includes(index))){state.funnels.splice(index,1);for(const x of state.blocks)x.rows=x.rows.map(i=>i>index?i-1:i);}save();render();document.getElementById('block-'+key)?.scrollIntoView({block:'center'});toast('已删除转化链路，计划合计已更新');}}
@@ -222,7 +404,12 @@ if(action==='csv')csvExport(key);
 });
 document.getElementById('material-preview-dialog').addEventListener('close',()=>{document.getElementById('material-preview-image').removeAttribute('src');document.getElementById('material-preview-download').removeAttribute('href');});
 document.getElementById('import-file').addEventListener('change',async ev=>{const file=ev.target.files?.[0];if(!file)return;try{if(file.size>96*1024*1024)throw Error('文件过大');const data=JSON.parse(await file.text());if(![1,2,3].includes(data.schemaVersion)||!data.targets||!data.groups||!Array.isArray(data.funnels))throw Error('格式不匹配');state=normalize(data);save();render();toast('已导入数据、海报与素材');}catch(err){toast('导入失败：请选择本页面导出的JSON备份');}ev.target.value='';});
-window.addEventListener('hashchange',()=>{if(/^#(group|materials)\//.test(location.hash)||document.querySelector('.group-main')){save();render();window.scrollTo(0,0);}else{updateNav();}});
+window.addEventListener('hashchange',()=>{if(/^#(group|materials|group-content)\//.test(location.hash)||document.querySelector('.group-main')){
+ if(saveTimer)save();
+ render();
+ const target=location.hash.startsWith('#flow-')?document.getElementById(location.hash.slice(1)):null;
+ if(target)target.scrollIntoView({block:'start'});else window.scrollTo(0,0);
+}else{updateNav();}});
 window.addEventListener('storage',ev=>{if(ev.key===KEY+'-updated'){restoreStateDB();return;}if(ev.key===KEY&&ev.newValue){try{const data=JSON.parse(ev.newValue);if(data.savedAt>state.savedAt){state=normalize(data);render();}}catch{}}});
 window.addEventListener('focus',()=>restoreStateDB());
 window.addEventListener('pagehide',()=>{if(saveTimer)save();});
