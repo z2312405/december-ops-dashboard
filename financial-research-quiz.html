@@ -9,7 +9,7 @@
 .mission{background:#edf4df;border-color:#c8d8a5}.practice{margin:10px 0 0;padding-inline-start:24px}.practice li+li{margin-top:10px}.result-head .art{align-self:center}
 </style></head>
 <body><div class="shell">
-<header class="top"><div class="brand"><span class="mark">投研</span><span>投研练习室</span></div><div class="top-actions"><button class="btn" id="export">导出页面</button></div></header>
+<header class="top"><div class="brand"><span class="mark">投研</span><span>投研练习室</span></div></header>
 <main id="app" class="stage"></main><div id="notice" role="status" aria-live="polite"></div>
 <footer class="footer">原创知识自测，参考 <a href="https://www.cfainstitute.org/programs/cfa-program/candidate-resources/level-i-exam" target="_blank" rel="noopener">CFA Institute 一级课程主题</a>。评分仅反映这 8 道题的表现，无官方考试预测用途。</footer>
 </div>
@@ -102,17 +102,6 @@ app.addEventListener('click',ev=>{
  case 'print':window.print();break;
  }
 });
-const json=v=>JSON.stringify(v).replace(/</g,'\\u003c');
-function exportPage(){
- const clone=document.documentElement.cloneNode(true);
- clone.querySelector('#app').innerHTML='';clone.querySelector('#notice').textContent='';
- const reportMode=screen==='result'||screen==='contact';
- clone.querySelector('#shared-report').textContent=json(reportMode?{choices}:null);
- const blob=new Blob(['<!doctype html>\n',clone.outerHTML],{type:'text/html;charset=utf-8'});
- const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=reportMode?'金融投研能力测评报告.html':'金融投研能力自测.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
- notice.textContent=reportMode?'已导出本次报告。回首页可导出空白测评页面。':'已导出 HTML，可转发或部署。';
-}
-document.querySelector('#export').onclick=exportPage;
 render();
 </script>
 </body></html>
