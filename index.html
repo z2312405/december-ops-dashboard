@@ -1129,6 +1129,21 @@ function seedStudentGroupWeeks(){
   todayLeads:Array(last-first+1).fill('')
  })));
 }
+function blankStudentGroup(week,name){
+ const [first,last]=studentWeekDays[week];
+ return {name,program:'',days:Array(last-first+1).fill(''),todayLeads:Array(last-first+1).fill('')};
+}
+function studentLeadSum(groups){
+ return groups.reduce((sum,g)=>sum+g.todayLeads.reduce((subtotal,value)=>subtotal+n(value),0),0);
+}
+function addStudentCalendarGroup(){
+ const name=window.prompt('输入社群名称，将添加到 W1–W4')?.trim();
+ if(!name)return;
+ const openWeeks=Array.from(document.querySelectorAll('.ops-student-week'),el=>el.open);
+ state.board.studentGroupWeeks.forEach((groups,w)=>groups.push(blankStudentGroup(w,name)));
+ save();render();
+ document.querySelectorAll('.ops-student-week').forEach((el,w)=>{el.open=openWeeks[w]||(!openWeeks.includes(true)&&w===0)});
+}
 function studentWeekContent(index){
  const groups=state.board.studentGroupWeeks[index];
  const [first,last]=studentWeekDays[index];
@@ -1141,7 +1156,7 @@ function studentWeekContent(index){
    <table class="ops-table ops-student-days"><thead><tr><th>日期</th><th>${text('studentGroupDaily','每日群内运营内容')}</th><th scope="col" class="ops-student-leads">${text('studentTodayLeads','今日线索')}<small>（条）</small></th></tr></thead><tbody>${days}</tbody></table>
   </section>`;
  }).join('');
- return `<details class="ops-student-week"><summary><strong>${calc(()=>e(state.board.weeklyProjects[index].name))}</strong><span>12/${first}–12/${last}</span><span>${calc(()=>e(state.board.weeklyProjects[index].focus))} · ${groups.length} 个群</span></summary><div class="ops-student-grid">${sections}</div></details>`;
+ return `<details class="ops-student-week"><summary><strong>${calc(()=>e(state.board.weeklyProjects[index].name))}</strong><span>12/${first}–12/${last}</span><span>${calc(()=>e(state.board.weeklyProjects[index].focus))} · ${groups.length} 个群</span><b style="color:#185d55">本周线索合计 ${calc(()=>fmt(studentLeadSum(groups)))} 条</b></summary><div class="ops-student-grid">${sections}</div></details>`;
 }
 
 const defaultWeeklyProjects=[
@@ -1175,7 +1190,7 @@ function weeklyProjects(){
  return `<section id="weekly-projects" class="section ops-board"><div class="section-head"><div class="section-name"><i class="section-mark"></i><h2>${text('weeklyProjectTitle','周项目日程')}</h2></div></div>
   <div class="ops-week-grid">${cards}</div>
   <div class="ops-week-summary caption">${text('weeklyAggregate','周目标合计 / 月目标')} · ${text('weeklyLeadsTotal','线索')} ${compare('leads','条')} · ${text('weeklyIncomeTotal','业绩')} ${compare('income','元')}</div>
-  <div class="ops-student-calendar"><h3>${text('studentWeeklyTitle','学生端群运营日程')}</h3>${state.board.weeklyProjects.map((_,i)=>studentWeekContent(i)).join('')}</div>
+  <div class="ops-student-calendar"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h3>${text('studentWeeklyTitle','学生端群运营日程')}</h3><button class="button no-print" type="button" onclick="addStudentCalendarGroup()">＋ 新增社群</button></div>${state.board.weeklyProjects.map((_,i)=>studentWeekContent(i)).join('')}</div>
  </section>`;
 }
 
@@ -1358,6 +1373,10 @@ function normalizeBoard(raw){
  out.examCompletedDays=Math.min(30,Math.floor(out.examCompletedDays));
  if(!raw?.forecastRates&&out.prices.public==='')out.prices.public=base.prices.public;
  const list=(value,fallback,make)=>Array.isArray(value)?value.filter(item=>item&&typeof item==='object').map(make):clone(fallback);
+ out.studentGroupWeeks.forEach((groups,w)=>{
+  const saved=raw?.studentGroupWeeks?.[w];
+  if(Array.isArray(saved)) for(const extra of saved.slice(groups.length)) groups.push(merge(blankStudentGroup(w,''),extra));
+ });
  out.weeklyProjects=base.weeklyProjects.map((week,i)=>{
   const result=merge(week,raw?.weeklyProjects?.[i]);
   if(i===0){
