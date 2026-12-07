@@ -2123,10 +2123,19 @@ function examGoalPanel(){
  };
  return '<section class="exam-flow"><h4 class="exam-flow-title">'+examText('goalTitle','目标达成数据测算')+'</h4><label>目标线索（条） '+boardNum(prefix+'target','目标线索','leads')+'</label><div style="overflow:auto"><table class="ops-table"><thead><tr><th>寒假期末云模考群</th><th>社群人数</th><th>填单人数</th><th>加微数</th><th>加微率</th><th>预计线索量</th></tr></thead><tbody><tr><th>当前基数</th>'+baseline.slice(0,3).join('')+'<td>'+calc(()=>rate(+state.board.examGoal.adds,+state.board.examGoal.forms))+'</td>'+baseline[3]+'</tr></tbody></table></div>'+calc(()=>'<div style="overflow:auto"><table class="ops-table"><thead><tr><th>测算</th><th>社群人数</th><th>填单人数</th><th>加微数</th><th>加微率</th><th>预计线索量</th></tr></thead><tbody>'+summary()+'</tbody></table></div>')+'<p>按本群当前比例反推，每步向上取整。目标加微数＝目标线索÷加微转线索率，目标填单人数＝目标加微数÷加微率，目标社群人数＝目标填单人数÷填单率。</p></section>';
 }
+function examHookPanel(){
+ const steps=[
+ ['问卷领卷 · 添加企微','领卷问卷登记科目，选填本次最想解决的问题；提交后展示老师企微码。','填好科目后，可以扫码加我领对应的卷子和解析。如果有哪一章想重点练，也可以留言给我。'],
+ ['1V1 破冰 · 从一道题聊起','领卷后 1–2 小时单独联系，先确认是否领到。等学生回复，再顺着具体卡点往下聊。','同学，刚才选的那科卷子领到了吗？最近复习时，你觉得哪一章最没把握？我帮你找一道对应的题。'],
+ ['按回答追问 · 确认真实需求','想稳成绩就问目标分和薄弱科目；主动提到保研，再问年级、排名和最想弄清的问题。','你这次更想把这门课考稳、把整体绩点往上拉，还是已经在为保研做准备？如果现在只是想练题，也可以直接告诉我。'],
+ ['免费 1V1 诊断 · 预约并交接','绩点方向给出科目优先级和考前复习建议；保研方向结合学院推免细则梳理排名和下一步准备。','你刚提到的【具体问题】，我们可以约一次免费 1V1，专门帮你理清楚。你更想先看【期末提分安排／保研准备清单】？哪天方便？']
+ ];
+ return '<section class="exam-flow"><h4 class="exam-flow-title">'+examText('hookTitle','重点转化钩子')+'</h4>'+steps.map(([title,action,talk],i)=>'<article>'+examNote('hookAction'+i,title,action)+examQuote('hookTalk'+i,'学生话术',talk)+'</article>').join('')+examNote('hookHandoff','线索记录口径','学生说出具体的保研或绩点提升需求，并同意预约诊断或接受老师跟进后，记录需求、已约时间和承接老师。仅领卷或加微的同学继续提供群内答疑；计入月度新增线索前，先核对是否为新增客户并去重。')+'</section>';
+}
 function examProject(){
  const route=examStages.map((s,i)=>`<li><b class="exam-step-no" aria-hidden="true">${String(i+1).padStart(2,'0')}</b><strong>${examText('stage'+i,s)}</strong>${examText('owner'+i,examOwners[i],'small','exam-step-owner')}</li>`).join('');
  return boardSection('exam-sop',`<div class="exam-project">
-  <header class="exam-project-head"><div class="exam-book" aria-hidden="true"><i></i></div><h3>${examText('projectTitle','期末云模考群SOP')}</h3></header>${examGoalPanel()}
+  <header class="exam-project-head"><div class="exam-book" aria-hidden="true"><i></i></div><h3>${examText('projectTitle','期末云模考群SOP')}</h3></header>${examGoalPanel()}${examHookPanel()}
   <div class="exam-flow"><h4 class="exam-flow-title">${examText('chainTitle','核心转化链路')}</h4><ol class="exam-chain">${route}</ol>
   <div class="exam-toolbox"><details id="exam-details" class="exam-details"${examDetailsOpen?' open':''}><summary aria-controls="exam-sop-manual"><span class="exam-when-closed">查看完整SOP</span><span class="exam-when-open">隐藏完整SOP</span><i aria-hidden="true"></i></summary></details>
   <div class="exam-links exam-main-links">${examLink('subjects')}${examLink('scripts')}</div>
