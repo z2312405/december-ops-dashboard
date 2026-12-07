@@ -1351,6 +1351,7 @@ DEFAULT.board={
  ports:portPlaybook,portsRevision:2,
  hooksCollapsed:0,
  examGoal:{members:'394',forms:'245',adds:'186',leads:'19',target:'40'},
+ examStrategy:{weekly:'30',weeks:'3',campus:'200',reach:'4905',rate:'2',sales:'85'},
  examCompletedDays:0,
  hidden:{stock:0,'core-hooks':0,'exam-sop':0,battle:0,ports:0}
 };
@@ -2123,6 +2124,14 @@ function examGoalPanel(){
  };
  return '<section class="exam-flow"><h4 class="exam-flow-title">'+examText('goalTitle','目标达成数据测算')+'</h4><label>目标线索（条） '+boardNum(prefix+'target','目标线索','leads')+'</label><div style="overflow:auto"><table class="ops-table"><thead><tr><th>寒假期末云模考群</th><th>社群人数</th><th>填单人数</th><th>加微数</th><th>加微率</th><th>预计线索量</th></tr></thead><tbody><tr><th>当前基数</th>'+baseline.slice(0,3).join('')+'<td>'+calc(()=>rate(+state.board.examGoal.adds,+state.board.examGoal.forms))+'</td>'+baseline[3]+'</tr></tbody></table></div>'+calc(()=>'<div style="overflow:auto"><table class="ops-table"><thead><tr><th>测算</th><th>社群人数</th><th>填单人数</th><th>加微数</th><th>加微率</th><th>预计线索量</th></tr></thead><tbody>'+summary()+'</tbody></table></div>')+'<p>按本群当前比例反推，每步向上取整。目标加微数＝目标线索÷加微转线索率，目标填单人数＝目标加微数÷加微率，目标社群人数＝目标填单人数÷填单率。</p></section>';
 }
+function examStrategy(){
+ const field=(key,label)=>boardNum('board.examStrategy.'+key,label,'leads');
+ const val=key=>n(state.board.examStrategy[key]);
+ const natural=()=>Math.round(val('weekly')*val('weeks'));
+ const total=()=>natural()+val('campus')+val('sales');
+ const goal=()=>{const g=state.board.examGoal;if(![g.members,g.forms,g.adds,g.leads].every(x=>n(x)>0)||!g.target||+g.forms>+g.members||+g.adds>+g.forms||+g.leads>+g.adds)return null;return Math.max(0,Math.ceil(Math.ceil(Math.ceil(n(g.target)*g.adds/g.leads)*g.forms/g.adds)*g.members/g.forms)-g.members);};
+ return '<section class="exam-flow"><h4 class="exam-flow-title">'+examText('strategyTitle','重点目标达成策略')+'</h4>'+examNote('naturalStrategy','策略一 · 市场自然流量','市场通过现有校园渠道持续邀请学生进群领卷。')+'每周 '+field('weekly','自然进群人数')+' 人 × '+field('weeks','持续周数')+' 周，预计进群 '+calc(natural)+' 人。'+examNote('campusStrategy','策略二 · 联合市场三部线下派卷','联合市场三部在目标院校派发期末模拟卷，现场邀请学生扫码进群领取配套解析。')+'线下进群目标 '+field('campus','线下进群目标')+' 人。'+examNote('salesStrategy','策略三 · 销售企微朋友圈','销售发布领卷信息和群入口，按实际新增进群人数统计。')+'企微好友基数 '+field('reach','企微好友基数')+' 人 × '+field('rate','预计进群转化率')+'%，理论进群 '+calc(()=>Math.round(val('reach')*val('rate')/100))+' 人；执行目标 '+field('sales','朋友圈执行目标')+' 人。<p><strong>'+calc(()=>{const needed=goal();return '三项计划合计新增 '+total()+' 人。'+(needed===null?'请完善上方目标测算。':total()<needed?'距新增目标 '+needed+' 人还差 '+(needed-total())+' 人。':'已覆盖新增目标 '+needed+' 人。');})+'</strong></p></section>';
+}
 function examHookPanel(){
  const steps=[
  ['问卷领卷 · 添加企微','领卷问卷登记科目，选填本次最想解决的问题；提交后展示老师企微码。','填好科目后，可以扫码加我领对应的卷子和解析。如果有哪一章想重点练，也可以留言给我。'],
@@ -2135,7 +2144,7 @@ function examHookPanel(){
 function examProject(){
  const route=examStages.map((s,i)=>`<li><b class="exam-step-no" aria-hidden="true">${String(i+1).padStart(2,'0')}</b><strong>${examText('stage'+i,s)}</strong>${examText('owner'+i,examOwners[i],'small','exam-step-owner')}</li>`).join('');
  return boardSection('exam-sop',`<div class="exam-project">
-  <header class="exam-project-head"><div class="exam-book" aria-hidden="true"><i></i></div><h3>${examText('projectTitle','期末云模考群SOP')}</h3></header>${examGoalPanel()}${examHookPanel()}
+  <header class="exam-project-head"><div class="exam-book" aria-hidden="true"><i></i></div><h3>${examText('projectTitle','期末云模考群SOP')}</h3></header>${examGoalPanel()}${examStrategy()}${examHookPanel()}
   <div class="exam-flow"><h4 class="exam-flow-title">${examText('chainTitle','核心转化链路')}</h4><ol class="exam-chain">${route}</ol>
   <div class="exam-toolbox"><details id="exam-details" class="exam-details"${examDetailsOpen?' open':''}><summary aria-controls="exam-sop-manual"><span class="exam-when-closed">查看完整SOP</span><span class="exam-when-open">隐藏完整SOP</span><i aria-hidden="true"></i></summary></details>
   <div class="exam-links exam-main-links">${examLink('subjects')}${examLink('scripts')}</div>
