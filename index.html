@@ -1350,6 +1350,7 @@ DEFAULT.board={
  weeks:['第一周 12/1–12/6','第二周 12/7–12/13','第三周 12/14–12/20','第四周 12/21–12/27','第五周 12/28–12/31'],
  ports:portPlaybook,portsRevision:2,
  hooksCollapsed:0,
+ examGoal:{members:'394',forms:'245',adds:'186',leads:'19',target:'40'},
  examCompletedDays:0,
  hidden:{stock:0,'core-hooks':0,'exam-sop':0,battle:0,ports:0}
 };
@@ -2107,10 +2108,25 @@ function examRhythm(){
   <div class="exam-meter">${calc(()=>`<progress max="30" value="${Number(state.board.examCompletedDays)}" aria-label="30 天运营进度"></progress>`)}</div>
   <ol class="exam-phase-grid">${cards}</ol></section>`;
 }
+function examGoalPanel(){
+ const prefix='board.examGoal.';
+ const cols=[['members','社群人数'],['forms','填单人数'],['adds','加微数'],['leads','预计线索量']];
+ const baseline=cols.map(([key,label])=>'<td>'+boardNum(prefix+key,label,'leads')+'</td>');
+ const rate=(a,b)=>b>0?(a*100/b).toFixed(2)+'%':'—';
+ const summary=()=>{const g=state.board.examGoal;
+ const [members,forms,adds,leads]=cols.map(([k])=>Number(g[k]));
+ const target=Number(g.target);
+ if(![members,forms,adds,leads].every(v=>Number.isInteger(v)&&v>0)||forms>members||adds>forms||leads>adds||!g.target||!Number.isInteger(target)||target<0)return '<tr><td colspan="6">请填写有效的漏斗人数和目标线索数后测算。</td></tr>';
+ const needAdds=Math.ceil(target*adds/leads),needForms=Math.ceil(needAdds*forms/adds),needMembers=Math.ceil(needForms*members/forms);
+ const row=(label,values)=>'<tr><th>'+label+'</th>'+values.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+ return row('目标所需',[needMembers,needForms,needAdds,rate(adds,forms),target])+row('还需增加',[Math.max(0,needMembers-members),Math.max(0,needForms-forms),Math.max(0,needAdds-adds),'—',Math.max(0,target-leads)]);
+ };
+ return '<section class="exam-flow"><h4 class="exam-flow-title">'+examText('goalTitle','目标达成数据测算')+'</h4><label>目标线索（条） '+boardNum(prefix+'target','目标线索','leads')+'</label><div style="overflow:auto"><table class="ops-table"><thead><tr><th>寒假期末云模考群</th><th>社群人数</th><th>填单人数</th><th>加微数</th><th>加微率</th><th>预计线索量</th></tr></thead><tbody><tr><th>当前基数</th>'+baseline.slice(0,3).join('')+'<td>'+calc(()=>rate(+state.board.examGoal.adds,+state.board.examGoal.forms))+'</td>'+baseline[3]+'</tr></tbody></table></div>'+calc(()=>'<div style="overflow:auto"><table class="ops-table"><thead><tr><th>测算</th><th>社群人数</th><th>填单人数</th><th>加微数</th><th>加微率</th><th>预计线索量</th></tr></thead><tbody>'+summary()+'</tbody></table></div>')+'<p>按本群当前比例反推，每步向上取整。目标加微数＝目标线索÷加微转线索率，目标填单人数＝目标加微数÷加微率，目标社群人数＝目标填单人数÷填单率。</p></section>';
+}
 function examProject(){
  const route=examStages.map((s,i)=>`<li><b class="exam-step-no" aria-hidden="true">${String(i+1).padStart(2,'0')}</b><strong>${examText('stage'+i,s)}</strong>${examText('owner'+i,examOwners[i],'small','exam-step-owner')}</li>`).join('');
  return boardSection('exam-sop',`<div class="exam-project">
-  <header class="exam-project-head"><div class="exam-book" aria-hidden="true"><i></i></div><h3>${examText('projectTitle','期末云模考群SOP')}</h3></header>
+  <header class="exam-project-head"><div class="exam-book" aria-hidden="true"><i></i></div><h3>${examText('projectTitle','期末云模考群SOP')}</h3></header>${examGoalPanel()}
   <div class="exam-flow"><h4 class="exam-flow-title">${examText('chainTitle','核心转化链路')}</h4><ol class="exam-chain">${route}</ol>
   <div class="exam-toolbox"><details id="exam-details" class="exam-details"${examDetailsOpen?' open':''}><summary aria-controls="exam-sop-manual"><span class="exam-when-closed">查看完整SOP</span><span class="exam-when-open">隐藏完整SOP</span><i aria-hidden="true"></i></summary></details>
   <div class="exam-links exam-main-links">${examLink('subjects')}${examLink('scripts')}</div>
