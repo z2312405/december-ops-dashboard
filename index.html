@@ -2331,30 +2331,52 @@ function renderVisitor(){
  app.querySelectorAll('input,select,textarea').forEach(el=>el.disabled=true);
  app.querySelectorAll('button,[data-action],.guide,.sidebar-tip,.ops-manager').forEach(el=>el.hidden=true);
 }
+async function readPublishedSource(url,headers,timeout){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
+ try{
+  const response=await fetch(url,{headers,signal:controller.signal,cache:'no-store'});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const bytes=new Uint8Array(await response.arrayBuffer());
+  let record;
+  try{record=JSON.parse(new TextDecoder().decode(bytes));}catch{throw Error('未返回有效的 JSON 文件');}
+  if(record?.format!==1||!(record.data===null||(record.data?.targets&&record.data?.board)))throw Error('公开数据格式异常');
+  return {record,bytes};
+ }catch(err){
+  if(err.name==='AbortError')throw Error('请求超时');
+  if(err instanceof TypeError)throw Error('网络未连通');
+  throw err;
+ }finally{clearTimeout(timer);}
+}
+async function snapshotSha(bytes){
+ const prefix=new TextEncoder().encode('blob '+bytes.length+'\0'),blob=new Uint8Array(prefix.length+bytes.length);
+ blob.set(prefix);blob.set(bytes,prefix.length);
+ return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',blob)),x=>x.toString(16).padStart(2,'0')).join('');
+}
+let readSequence=0,sharedBytes=null;
 async function refreshShared(manual=false){
  if(!sharedOnline)return;
- const start=state.savedAt;
+ const start=state.savedAt,request=++readSequence;
+ let snapshot;
+ const stamp='t='+Date.now();
  try{
-  let response;
-  if(publicView){
-   try{response=await fetch(sharedEndpoint+'?ref=main&t='+Date.now(),{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});}catch{}
-   if(!response?.ok)response=await fetch('./dashboard-state.json?t='+Date.now(),{cache:'no-store'});
-  }else response=await fetch(sharedEndpoint+'?ref=main&t='+Date.now(),{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});
-  if(response.status===404){sharedSha='';sharedRecord=null;sharedReady=true;sharedStatus('尚未发布数据');if(publicView)render();return;}
-  if(!response.ok)throw Error('读取失败');
-  const bytes=new Uint8Array(await response.arrayBuffer()),prefix=new TextEncoder().encode('blob '+bytes.length+'\0'),blob=new Uint8Array(prefix.length+bytes.length);
-  blob.set(prefix);blob.set(bytes,prefix.length);
-  const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',blob)),x=>x.toString(16).padStart(2,'0')).join('');
-  const record=JSON.parse(new TextDecoder().decode(bytes));if(record.format!==1)throw Error('格式异常');
-  sharedSha=sha;sharedRecord=record;sharedReady=true;
+  try{snapshot=await readPublishedSource(sharedEndpoint+'?ref=main&'+stamp,{Accept:'application/vnd.github.raw+json'},5000);}
+  catch(apiError){
+   try{snapshot=await readPublishedSource('./dashboard-state.json?'+stamp,{},12000);}
+   catch(siteError){throw Error('GitHub 接口：'+apiError.message+'；站点文件：'+siteError.message);}
+  }
+  if(request!==readSequence)return;
+  const record=snapshot.record;
+  sharedBytes=snapshot.bytes;sharedSha='';sharedRecord=record;sharedReady=true;
   if(!record.data){sharedStatus('尚未发布数据，首次发布后即可在此查看。');if(publicView)render();return;}
   if(publicView){state=normalize(record.data);render();return;}
   if(manual){viewShared();return;}
-  if(state.savedAt===start && Number(state.savedAt||0)<=Number(record.data.savedAt||0)){
-    state=normalize(record.data);render();
-  }
+  if(state.savedAt===start && Number(state.savedAt||0)<=Number(record.data.savedAt||0)){state=normalize(record.data);render();}
   sharedStatus('公开版 '+new Date(record.publishedAt).toLocaleString('zh-CN'));
- }catch{sharedReady=false;sharedStatus(publicView?'读取公开数据失败，请刷新重试。':'公开版读取失败，点击「查看已发布版」重试');if(publicView)render();}
+ }catch(err){
+  if(request!==readSequence)return;
+  sharedReady=false;sharedStatus('公开版暂时无法读取（'+err.message+'）。'+(publicView?'请刷新重试。':'本机草稿仍可编辑，可点击「查看已发布版」重试。'));
+  if(publicView)render();
+ }
 }
 async function openPublishDialog(){
  if(sharedBusy)return;
@@ -2378,7 +2400,8 @@ async function publishDashboard(dialog){
  const publishedAt=new Date().toISOString(),data=clone(state);
  const bytes=new TextEncoder().encode(JSON.stringify({format:1,publishedAt,data}));let binary='';
  for(let i=0;i<bytes.length;i+=16384)binary+=String.fromCharCode(...bytes.subarray(i,i+16384));
- const response=await fetch(sharedEndpoint,{method:'PUT',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({message:'保存作战图公开数据',branch:'main',content:btoa(binary),...(sharedSha?{sha:sharedSha}:{})})});
+ const expectedSha=sharedSha||(sharedBytes?await snapshotSha(sharedBytes):'');
+ const response=await fetch(sharedEndpoint,{method:'PUT',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({message:'保存作战图公开数据',branch:'main',content:btoa(binary),...(expectedSha?{sha:expectedSha}:{})})});
  if(!response.ok){if(response.status===401||response.status===403){sharedToken='';throw Error('令牌无效或缺少仓库写权限');}if(response.status===409||response.status===422){sharedReady=false;throw Error('公开版可能已更新，请先核对最新版本再发布');}throw Error('GitHub 返回 '+response.status);}
  const result=await response.json();sharedSha=result.content.sha;sharedToken=token;sharedRecord={publishedAt,data};sharedStatus('已公开保存 '+new Date(publishedAt).toLocaleString('zh-CN'));toast('已发布，其他人可打开访客链接查看');
  let done=document.getElementById('published-result');
