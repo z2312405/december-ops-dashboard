@@ -1267,27 +1267,12 @@ function groupPlanCards(){
   if(!profile)return '';
   const path='board.stock.rows.'+i;
   const copy=(suffix,value,tag='span')=>text('groupPlan_'+key+'_'+suffix,value,tag);
-  const metric=(label,body)=>'<div class="gp-metric"><small>'+label+'</small><strong>'+body+'</strong></div>';
   const stages=profile.strategies.map(([title,body],j)=>'<article>'+copy('strategy'+j,title,'h5')+copy('action'+j,body,'p')+'</article>').join('');
-  const plans=[['target','本月新增线索目标（条）'],['achieved','已获新增线索（条）'],['eligible','群内尚可首次转化的新客（人）']];
-  const fields=plans.map(([k,title])=>'<label>'+copy(k,title)+boardNum(path+'.goal.'+k,row.name+' '+title,'leads')+'</label>').join('');
-  const gap=()=>{
-   const g=row.goal,r=forecastRate('leads');
-   if(g.target===''||g.achieved==='')return '填写目标和已获线索后，可查看剩余线索及所需人数。';
-   const left=Math.max(0,n(g.target)-n(g.achieved));
-   if(!left)return '本群本月新增线索目标已达成。';
-   if(!r)return '还差 '+left+' 条线索。请在测算设置中填写大于 0 的线索转化率。';
-   const people=Math.ceil(left*100/r);
-   if(g.eligible!==''&&row.people!==''&&n(g.eligible)>n(row.people))return '请核对人数：群内尚可首次转化的新客数超过当前群人数。';
-   return '还差 '+left+' 条线索，按 '+r+'% 预计需覆盖 '+people+' 名可转化新客。'+(g.eligible===''?'填入群内可转化新客数后可计算新增进群缺口。':'扣除群内 '+n(g.eligible)+' 人，还需新增进群 '+Math.max(0,people-n(g.eligible))+' 人。');
-  };
-  const value=k=>{const x=forecastValue(row,k,row.business);return x===''?'—':fmt(x);};
-  const forecasts=[['预计线索（条）','leads'],['预计面访（人）','visits'],['预计成单（单）','orders'],['预计业绩（元）','income']];
-  return '<details class="gp-card" open><summary><strong>'+calc(()=>e(row.name))+'</strong></summary><div class="gp-body"><h4>'+copy('goalTitle','目标达成数据测算')+'</h4><div class="gp-numbers">'+metric(copy('members','当前群人数'),boardNum(path+'.people',row.name+' 当前群人数','people'))+forecasts.map(([label,k])=>metric(copy(k,label),calc(()=>value(k)))).join('')+'</div><div class="gp-fields">'+fields+'</div><p class="gp-gap">'+calc(gap)+'</p><h4>'+copy('strategyTitle','重点目标达成策略')+'</h4><div class="gp-strategies">'+stages+'</div><div class="gp-hook"><h4>'+copy('hookTitle','重点转化钩子')+'</h4>'+copy('offer',profile.hook[0],'strong')+copy('script',profile.hook[1],'blockquote')+copy('handoff',profile.hook[2],'p')+'</div></div></details>';
+  return '<details class="gp-card" open><summary><strong>'+calc(()=>e(row.name))+'</strong></summary><div class="gp-body">'+funnelGoalPanel([path+'.people',path+'.goal.forms',path+'.goal.adds',path+'.goal.achieved'],path+'.goal.target',()=>row.name,copy('goalTitle','目标达成数据测算'))+'<h4>'+copy('strategyTitle','重点目标达成策略')+'</h4><div class="gp-strategies">'+stages+'</div><div class="gp-hook"><h4>'+copy('hookTitle','重点转化钩子')+'</h4>'+copy('offer',profile.hook[0],'strong')+copy('script',profile.hook[1],'blockquote')+copy('handoff',profile.hook[2],'p')+'</div></div></details>';
  }).join('');
- return cards?'<div id="group-goals"><h3>'+text('groupPlanTitle','分群目标测算与达成策略')+'</h3><p class="caption">'+text('groupPlanNote','预计值沿用存量盘点的测算设置及手动修订值。新增线索只计本月首次确认需求、同意跟进且已去重的新客户。反推覆盖人数按线索转化率向上取整。')+'</p>'+cards+'</div>':'';
+ return cards?'<div id="group-goals"><h3>'+text('groupPlanTitle','分群目标测算与达成策略')+'</h3><p class="caption">'+text('groupFunnelNote','各群分别填写同一统计周期的当前基数。当前线索只计已确认需求、同意跟进且已去重的新客户。社群人数与上方存量盘点同步。')+'</p>'+cards+'</div>':'';
 }
-const stockRow=(name='新增社群',channel='企微',business='')=>({name,channel,business,profile:Object.keys(groupProfiles).find(k=>groupProfiles[k].name===name)||'',goal:{target:'',achieved:'',eligible:''},groups:'',people:'',leads:'',orders:'',income:'',forecast:emptyForecast(),forecastAuto:forecastAutoFlags()});
+const stockRow=(name='新增社群',channel='企微',business='')=>({name,channel,business,profile:Object.keys(groupProfiles).find(k=>groupProfiles[k].name===name)||'',goal:{target:'',achieved:'',eligible:'',forms:'',adds:''},groups:'',people:'',leads:'',orders:'',income:'',forecast:emptyForecast(),forecastAuto:forecastAutoFlags()});
 const battleAction=(title='新增动作',channel='企微',body='',route='洗群 → 线索析出 → 面访 → 成交')=>({title,channel,body,route,date:'',endDate:'',goal:'',people:'',adds:'',leads:'',visits:'',orders:'',income:'',forecast:emptyForecast(),forecastAuto:forecastAutoFlags()});
 const acquisitionRoute='领资料 → 进群 → 洗群 → 线索析出 → 面访 → 成交';
 const newProject=(name='新增项目',business='')=>({name,business,acquisition:[battleAction('拉新动作','企微','',acquisitionRoute)],operation:[]});
@@ -2198,20 +2183,31 @@ function examRhythm(){
   <div class="exam-meter">${calc(()=>`<progress max="30" value="${Number(state.board.examCompletedDays)}" aria-label="30 天运营进度"></progress>`)}</div>
   <ol class="exam-phase-grid">${cards}</ol></section>`;
 }
+function funnelGoalPanel(paths,targetPath,name,title){
+ const columns=['社群人数','填单人数','加微数','加微率','预计线索量'];
+ const table=(first,body)=>'<div class="ops-scroll"><table class="ops-table"><thead><tr><th>'+first+'</th>'+columns.map(label=>'<th>'+label+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>';
+ const row=(label,cells)=>'<tr><th scope="row">'+label+'</th>'+cells.map(value=>'<td>'+value+'</td>').join('')+'</tr>';
+ const ratio=()=>Number(get(paths[1]))>0 && get(paths[2])!==''?(100*get(paths[2])/get(paths[1])).toFixed(2)+'%':'—';
+ const inputs=paths.map((path,i)=>boardNum(path,name()+' '+['当前群人数','当前填单人数','当前加微数','当前线索量'][i],'leads'));
+ const current=row('当前基数',[...inputs.slice(0,3),calc(ratio),inputs[3]]);
+ const summary=()=>{
+  const raw=paths.map(path=>get(path)),goal=get(targetPath);
+  const [members,forms,adds,leads]=raw.map(Number),target=Number(goal);
+  const message=body=>'<tr><td colspan="6">'+body+'</td></tr>';
+  if(raw.includes('')||goal==='')return message('请填写目标线索数和本群当前基数。');
+  if(![members,forms,adds,leads,target].every(v=>Number.isSafeInteger(v)&&v>=0)||forms>members||adds>forms||leads>adds)return message('请核对同一批学生的人数：社群人数 ≥ 填单人数 ≥ 加微数 ≥ 线索量。');
+  if(target>0&&leads===0)return message('当前尚无已转化线索，暂时无法按本群实际转化率反推。');
+  const needAdds=target?Math.ceil(target*adds/leads):0;
+  const needForms=target?Math.ceil(needAdds*forms/adds):0;
+  const needMembers=target?Math.ceil(needForms*members/forms):0;
+  const extra=(required,current)=>Math.max(0,required-current);
+  return row('目标所需',[needMembers,needForms,needAdds,ratio(),target])+row('还需增加',[extra(needMembers,members),extra(needForms,forms),extra(needAdds,adds),'—',extra(target,leads)]);
+ };
+ return '<section class="exam-flow"><h4 class="exam-flow-title">'+title+'</h4><label>目标线索（条） '+boardNum(targetPath,name()+' 目标线索','leads')+'</label>'+table(calc(()=>e(name())),current)+calc(()=>table('测算',summary()))+'<p class="caption">按本群当前比例从目标线索依次反推加微、填单和社群人数，每一步向上取整。「还需增加」为目标所需减去当前基数，最低为 0。</p></section>';
+}
 function examGoalPanel(){
  const prefix='board.examGoal.';
- const cols=[['members','社群人数'],['forms','填单人数'],['adds','加微数'],['leads','预计线索量']];
- const baseline=cols.map(([key,label])=>'<td>'+boardNum(prefix+key,label,'leads')+'</td>');
- const rate=(a,b)=>b>0?(a*100/b).toFixed(2)+'%':'—';
- const summary=()=>{const g=state.board.examGoal;
- const [members,forms,adds,leads]=cols.map(([k])=>Number(g[k]));
- const target=Number(g.target);
- if(![members,forms,adds,leads].every(v=>Number.isInteger(v)&&v>0)||forms>members||adds>forms||leads>adds||!g.target||!Number.isInteger(target)||target<0)return '<tr><td colspan="6">请填写有效的漏斗人数和目标线索数后测算。</td></tr>';
- const needAdds=Math.ceil(target*adds/leads),needForms=Math.ceil(needAdds*forms/adds),needMembers=Math.ceil(needForms*members/forms);
- const row=(label,values)=>'<tr><th>'+label+'</th>'+values.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
- return row('目标所需',[needMembers,needForms,needAdds,rate(adds,forms),target])+row('还需增加',[Math.max(0,needMembers-members),Math.max(0,needForms-forms),Math.max(0,needAdds-adds),'—',Math.max(0,target-leads)]);
- };
- return '<section class="exam-flow"><h4 class="exam-flow-title">'+examText('goalTitle','目标达成数据测算')+'</h4><label>目标线索（条） '+boardNum(prefix+'target','目标线索','leads')+'</label><div style="overflow:auto"><table class="ops-table"><thead><tr><th>寒假期末云模考群</th><th>社群人数</th><th>填单人数</th><th>加微数</th><th>加微率</th><th>预计线索量</th></tr></thead><tbody><tr><th>当前基数</th>'+baseline.slice(0,3).join('')+'<td>'+calc(()=>rate(+state.board.examGoal.adds,+state.board.examGoal.forms))+'</td>'+baseline[3]+'</tr></tbody></table></div>'+calc(()=>'<div style="overflow:auto"><table class="ops-table"><thead><tr><th>测算</th><th>社群人数</th><th>填单人数</th><th>加微数</th><th>加微率</th><th>预计线索量</th></tr></thead><tbody>'+summary()+'</tbody></table></div>')+'<p>按本群当前比例反推，每步向上取整。目标加微数＝目标线索÷加微转线索率，目标填单人数＝目标加微数÷加微率，目标社群人数＝目标填单人数÷填单率。</p></section>';
+ return funnelGoalPanel(['members','forms','adds','leads'].map(key=>prefix+key),prefix+'target',()=>'寒假期末云模考群',examText('goalTitle','目标达成数据测算'));
 }
 function examStrategy(){
  const field=(key,label)=>boardNum('board.examStrategy.'+key,label,'leads');
